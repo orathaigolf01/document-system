@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบสร้างเอกสารอัตโนมัติ - มหาวิทยาลัยราชภัฏกาญจนบุรี</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Sarabun', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+
+        .form-container {
+            padding: 40px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 5px solid #667eea;
+        }
+
+        .section-title {
+            font-size: 24px;
+            color: #1e3c72;
+            margin-bottom: 25px;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: "📋";
+            font-size: 28px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        label .required {
+            color: #dc3545;
+            margin-left: 4px;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            font-family: inherit;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .items-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .item-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr 1fr auto;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            align-items: end;
+        }
+
+        .item-row input {
+            margin-bottom: 0;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(17, 153, 142, 0.4);
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+            padding: 8px 15px;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+
+        .total-section {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .total-section h3 {
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+
+        .total-amount {
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        .alert {
+            padding: 15px 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-2 {
+                grid-template-columns: 1fr;
+            }
+
+            .item-row {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+
+        .help-text {
+            font-size: 14px;
+            color: #6c757d;
+            margin-top: 5px;
+        }
+
+        .document-links {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .document-link {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #333;
+            border: 2px solid #e0e0e0;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .document-link:hover {
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .document-icon {
+            font-size: 32px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 ระบบสร้างเอกสารอัตโนมัติ</h1>
+            <p>มหาวิทยาลัยราชภัฏกาญจนบุรี คณะเทคโนโลยีอุตสาหกรรม</p>
+        </div>
+
+        <div class="form-container">
+            <!-- Alert Messages -->
+            <div id="alertSuccess" class="alert alert-success"></div>
+            <div id="alertError" class="alert alert-error"></div>
+            <div id="alertInfo" class="alert alert-info"></div>
+
+            <!-- Loading -->
+            <div id="loading" class="loading">
+                <div class="spinner"></div>
+                <p>กำลังประมวลผล...</p>
+            </div>
+
+            <!-- Form -->
+            <form id="documentForm">
+                <!-- ข้อมูลโครงการ -->
+                <div class="section">
+                    <div class="section-title">ข้อมูลโครงการ</div>
+                    
+                    <div class="form-group">
+                        <label>ชื่อโครงการ <span class="required">*</span></label>
+                        <input type="text" id="projectName" name="projectName" required placeholder="ระบุชื่อโครงการ...">
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>วันที่ <span class="required">*</span></label>
+                            <input type="date" id="date" name="date" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>กำหนดส่งของ (วัน) <span class="required">*</span></label>
+                            <input type="number" id="deliveryDays" name="deliveryDays" required placeholder="30" min="1">
+                            <div class="help-text">ระบุจำนวนวันที่ต้องการให้ส่งมอบพัสดุ</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label>เหตุผลและความจำเป็น <span class="required">*</span></label>
+                        <textarea id="reason" name="reason" required placeholder="ระบุเหตุผลและความจำเป็นในการจัดซื้อ/จัดจ้าง..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>วัตถุประสงค์ <span class="required">*</span></label>
+                        <textarea id="objective" name="objective" required placeholder="ระบุวัตถุประสงค์ของโครงการ..."></textarea>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>แหล่งเงิน <span class="required">*</span></label>
+                            <select id="budgetSource" name="budgetSource" required>
+                                <option value="">-- เลือกแหล่งเงิน --</option>
+                                <option value="งบประมาณแผ่นดิน">งบประมาณแผ่นดิน</option>
+                                <option value="เงินรายได้">เงินรายได้</option>
+                                <option value="เงินบริจาค">เงินบริจาค</option>
+                                <option value="อื่นๆ">อื่นๆ</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label>อัตราค่าปรับ (%) <span class="required">*</span></label>
+                            <input type="number" id="penaltyRate" name="penaltyRate" required placeholder="0.2" step="0.01" min="0">
+                            <div class="help-text">อัตราค่าปรับต่อวัน (เช่น 0.2%)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- รายการสินค้า/พัสดุ -->
+                <div class="section">
+                    <div class="section-title">รายการสินค้า/พัสดุ</div>
+                    
+                    <div id="itemsContainer" class="items-container">
+                        <!-- Items will be added here dynamically -->
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="addItem()">
+                        ➕ เพิ่มรายการ
+                    </button>
+
+                    <div class="total-section">
+                        <h3>💰 งบประมาณรวมทั้งสิ้น</h3>
+                        <div class="total-amount" id="totalBudget">0.00 บาท</div>
+                    </div>
+                </div>
+
+                <!-- แหล่งอ้างอิงราคา -->
+                <div class="section">
+                    <div class="section-title">แหล่งอ้างอิงราคา</div>
+                    
+                    <div class="form-group">
+                        <label>ร้านค้า/แหล่งที่ 1 <span class="required">*</span></label>
+                        <input type="text" id="shop1" name="shop1" required placeholder="ระบุชื่อร้านค้าหรือแหล่งอ้างอิงราคา...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ร้านค้า/แหล่งที่ 2</label>
+                        <input type="text" id="shop2" name="shop2" placeholder="ระบุชื่อร้านค้าหรือแหล่งอ้างอิงราคา...">
+                    </div>
+
+                    <div class="form-group">
+                        <label>ร้านค้า/แหล่งที่ 3</label>
+                        <input type="text" id="shop3" name="shop3" placeholder="ระบุชื่อร้านค้าหรือแหล่งอ้างอิงราคา...">
+                    </div>
+                </div>
+
+                <!-- ผู้รับผิดชอบ -->
+                <div class="section">
+                    <div class="section-title">ผู้รับผิดชอบ</div>
+                    
+                    <div class="grid-2">
+                        <div class="form-group">
+                            <label>ผู้จัดทำ/ผู้ขอซื้อจ้าง <span class="required">*</span></label>
+                            <input type="text" id="preparedBy" name="preparedBy" required placeholder="ระบุชื่อ-นามสกุล...">
+                        </div>
+
+                        <div class="form-group">
+                            <label>ผู้ตรวจรับ <span class="required">*</span></label>
+                            <input type="text" id="inspector" name="inspector" required placeholder="ระบุชื่อ-นามสกุล...">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="button-group">
+                    <button type="button" class="btn btn-success" onclick="saveToSheet()">
+                        💾 บันทึกข้อมูลลง Google Sheets
+                    </button>
+                    <button type="button" class="btn btn-primary" onclick="createDocuments()">
+                        📄 สร้างเอกสารทั้งหมด (3 ไฟล์)
+                    </button>
+                    <button type="button" class="btn btn-secondary" onclick="resetForm()">
+                        🔄 ล้างข้อมูล
+                    </button>
+                </div>
+            </form>
+
+            <!-- Document Links (Hidden initially) -->
+            <div id="documentLinks" style="display: none;"></div>
+        </div>
+    </div>
+
+    <script>
+        // ตั้งค่า API URL ของ Google Apps Script
+        const API_URL = 'https://script.google.com/macros/s/AKfycbwx8_vYD0Z2bTzQONtxka9IUey9lTHV41Umkxon1bj_NZiQWrbdoGvCWR0q9fG-Lg/exec'; // ⚠️ ใส่ URL ของ Web App ที่นี่
+
+        let itemCounter = 0;
+
+        // ตั้งค่าวันที่เริ่มต้นเป็นวันนี้
+        document.getElementById('date').valueAsDate = new Date();
+
+        // เพิ่มรายการแรกอัตโนมัติ
+        window.onload = function() {
+            addItem();
+        };
+
+        // เพิ่มรายการสินค้า
+        function addItem() {
+            itemCounter++;
+            const container = document.getElementById('itemsContainer');
+            
+            const itemRow = document.createElement('div');
+            itemRow.className = 'item-row';
+            itemRow.id = 'item-' + itemCounter;
+            
+            itemRow.innerHTML = `
+                <div class="form-group">
+                    <label>รายการ</label>
+                    <input type="text" name="itemName[]" required placeholder="ระบุชื่อรายการ...">
+                </div>
+                <div class="form-group">
+                    <label>จำนวน</label>
+                    <input type="number" name="itemQuantity[]" required placeholder="0" min="1" step="1" onchange="calculateItemTotal(${itemCounter})">
+                </div>
+                <div class="form-group">
+                    <label>หน่วยนับ</label>
+                    <input type="text" name="itemUnit[]" required placeholder="ชิ้น, กล่อง...">
+                </div>
+                <div class="form-group">
+                    <label>ราคา/หน่วย</label>
+                    <input type="number" name="itemPrice[]" required placeholder="0.00" min="0" step="0.01" onchange="calculateItemTotal(${itemCounter})">
+                </div>
+                <div class="form-group">
+                    <label>รวม</label>
+                    <input type="number" name="itemTotal[]" readonly placeholder="0.00" style="background: #e9ecef;">
+                </div>
+                <div class="form-group">
+                    <label>&nbsp;</label>
+                    <button type="button" class="btn btn-danger" onclick="removeItem(${itemCounter})">🗑️</button>
+                </div>
+            `;
+            
+            container.appendChild(itemRow);
+        }
+
+        // ลบรายการสินค้า
+        function removeItem(id) {
+            const item = document.getElementById('item-' + id);
+            if (item) {
+                item.remove();
+                calculateTotal();
+            }
+        }
+
+        // คำนวณรวมรายการ
+        function calculateItemTotal(id) {
+            const item = document.getElementById('item-' + id);
+            const quantity = item.querySelector('input[name="itemQuantity[]"]').value;
+            const price = item.querySelector('input[name="itemPrice[]"]').value;
+            const totalInput = item.querySelector('input[name="itemTotal[]"]');
+            
+            const total = parseFloat(quantity) * parseFloat(price);
+            totalInput.value = total.toFixed(2);
+            
+            calculateTotal();
+        }
+
+        // คำนวณยอดรวมทั้งหมด
+        function calculateTotal() {
+            const totals = document.querySelectorAll('input[name="itemTotal[]"]');
+            let sum = 0;
+            
+            totals.forEach(input => {
+                sum += parseFloat(input.value) || 0;
+            });
+            
+            document.getElementById('totalBudget').textContent = sum.toLocaleString('th-TH', {
+                minimumFractionDigals: 2,
+                maximumFractionDigits: 2
+            }) + ' บาท';
+            
+            return sum;
+        }
+
+        // รวบรวมข้อมูลจากฟอร์ม
+        function collectFormData() {
+            const items = [];
+            const itemRows = document.querySelectorAll('.item-row');
+            
+            itemRows.forEach((row, index) => {
+                items.push({
+                    name: row.querySelector('input[name="itemName[]"]').value,
+                    quantity: parseFloat(row.querySelector('input[name="itemQuantity[]"]').value),
+                    unit: row.querySelector('input[name="itemUnit[]"]').value,
+                    pricePerUnit: parseFloat(row.querySelector('input[name="itemPrice[]"]').value),
+                    total: parseFloat(row.querySelector('input[name="itemTotal[]"]').value)
+                });
+            });
+
+            return {
+                projectName: document.getElementById('projectName').value,
+                date: document.getElementById('date').value,
+                reason: document.getElementById('reason').value,
+                objective: document.getElementById('objective').value,
+                budgetSource: document.getElementById('budgetSource').value,
+                deliveryDays: document.getElementById('deliveryDays').value,
+                penaltyRate: document.getElementById('penaltyRate').value,
+                shop1: document.getElementById('shop1').value,
+                shop2: document.getElementById('shop2').value,
+                shop3: document.getElementById('shop3').value,
+                preparedBy: document.getElementById('preparedBy').value,
+                inspector: document.getElementById('inspector').value,
+                items: items,
+                totalBudget: calculateTotal()
+            };
+        }
+
+        // แสดงข้อความแจ้งเตือน
+        function showAlert(type, message) {
+            const alertId = type === 'success' ? 'alertSuccess' : (type === 'error' ? 'alertError' : 'alertInfo');
+            const alert = document.getElementById(alertId);
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // แสดง/ซ่อน Loading
+        function toggleLoading(show) {
+            document.getElementById('loading').style.display = show ? 'block' : 'none';
+            document.getElementById('documentForm').style.display = show ? 'none' : 'block';
+        }
+
+        // บันทึกข้อมูลลง Google Sheets
+        async function saveToSheet() {
+            if (!document.getElementById('documentForm').checkValidity()) {
+                showAlert('error', '⚠️ กรุณากรอกข้อมูลให้ครบถ้วน');
+                document.getElementById('documentForm').reportValidity();
+                return;
+            }
+
+            if (API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
+                showAlert('error', '⚠️ กรุณาตั้งค่า API_URL ในโค้ด JavaScript');
+                return;
+            }
+
+            toggleLoading(true);
+
+            try {
+                const formData = collectFormData();
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'saveToSheet',
+                        formData: formData
+                    })
+                });
+
+                const result = await response.json();
+                
+                toggleLoading(false);
+
+                if (result.success) {
+                    showAlert('success', '✅ บันทึกข้อมูลลง Google Sheets สำเร็จ! (' + result.result.rows + ' รายการ)');
+                } else {
+                    showAlert('error', '❌ เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                toggleLoading(false);
+                showAlert('error', '❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // สร้างเอกสารทั้งหมด
+        async function createDocuments() {
+            if (!document.getElementById('documentForm').checkValidity()) {
+                showAlert('error', '⚠️ กรุณากรอกข้อมูลให้ครบถ้วน');
+                document.getElementById('documentForm').reportValidity();
+                return;
+            }
+
+            if (API_URL === 'YOUR_GOOGLE_APPS_SCRIPT_WEB_APP_URL') {
+                showAlert('error', '⚠️ กรุณาตั้งค่า API_URL ในโค้ด JavaScript');
+                return;
+            }
+
+            toggleLoading(true);
+
+            try {
+                const formData = collectFormData();
+                
+                // บันทึกข้อมูลลง Sheet ก่อน
+                await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'saveToSheet',
+                        formData: formData
+                    })
+                });
+
+                // สร้างเอกสาร
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'createDocuments',
+                        formData: formData
+                    })
+                });
+
+                const result = await response.json();
+                
+                toggleLoading(false);
+
+                if (result.success) {
+                    showAlert('success', '✅ สร้างเอกสารสำเร็จ! กำลังแสดงลิงก์...');
+                    
+                    // แสดงลิงก์เอกสาร
+                    displayDocumentLinks(result.result);
+                } else {
+                    showAlert('error', '❌ เกิดข้อผิดพลาด: ' + result.error);
+                }
+            } catch (error) {
+                toggleLoading(false);
+                showAlert('error', '❌ เกิดข้อผิดพลาดในการเชื่อมต่อ: ' + error.message);
+                console.error('Error:', error);
+            }
+        }
+
+        // แสดงลิงก์เอกสารที่สร้าง
+        function displayDocumentLinks(result) {
+            const container = document.getElementById('documentLinks');
+            container.style.display = 'block';
+            
+            let html = '<div class="section"><div class="section-title">📁 เอกสารที่สร้างเรียบร้อยแล้ว</div>';
+            html += '<div class="document-links">';
+            
+            // Folder Link
+            html += `
+                <a href="${result.folderUrl}" target="_blank" class="document-link">
+                    <div class="document-icon">📁</div>
+                    <div>
+                        <strong>โฟลเดอร์โครงการ</strong><br>
+                        <small>เปิดโฟลเดอร์ใน Google Drive</small>
+                    </div>
+                </a>
+            `;
+            
+            // Document Links
+            result.documents.forEach(doc => {
+                html += `
+                    <a href="${doc.url}" target="_blank" class="document-link">
+                        <div class="document-icon">📄</div>
+                        <div>
+                            <strong>${doc.name}</strong><br>
+                            <small>เปิดเอกสาร</small>
+                        </div>
+                    </a>
+                `;
+            });
+            
+            html += '</div></div>';
+            container.innerHTML = html;
+            
+            // Scroll to links
+            container.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // รีเซ็ตฟอร์ม
+        function resetForm() {
+            if (confirm('คุณต้องการล้างข้อมูลทั้งหมดใช่หรือไม่?')) {
+                document.getElementById('documentForm').reset();
+                document.getElementById('itemsContainer').innerHTML = '';
+                document.getElementById('documentLinks').style.display = 'none';
+                document.getElementById('totalBudget').textContent = '0.00 บาท';
+                document.getElementById('date').valueAsDate = new Date();
+                itemCounter = 0;
+                addItem();
+                showAlert('info', 'ℹ️ ล้างข้อมูลเรียบร้อยแล้ว');
+            }
+        }
+    </script>
+</body>
+</html>
